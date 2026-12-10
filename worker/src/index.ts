@@ -114,8 +114,8 @@ export default {
 
     let raw: unknown
     try {
-      const text = await request.text()
-      if (text.length > maxBytes) {
+      const text = await readBodyWithLimit(request.body, maxBytes)
+      if (text === null) {
         return json({ error: 'Payload too large' }, 413, cors)
       }
       raw = JSON.parse(text)
@@ -175,6 +175,37 @@ export default {
     return json({ ok: true, id }, 201, cors)
   },
 } satisfies ExportedHandler<Env>
+
+async function readBodyWithLimit(
+  body: ReadableStream<Uint8Array> | null,
+  maxBytes: number,
+): Promise<string | null> {
+  if (!body) return ''
+
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let bytesRead = 0
+  let text = ''
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) return text + decoder.decode()
+
+      bytesRead += value.byteLength
+      if (bytesRead > maxBytes) {
+        await reader.cancel('Payload too large').catch((error: unknown) => {
+          console.warn('Could not cancel oversized intake request', error)
+        })
+        return null
+      }
+
+      text += decoder.decode(value, { stream: true })
+    }
+  } finally {
+    reader.releaseLock()
+  }
+}
 
 function validate(
   input: unknown,

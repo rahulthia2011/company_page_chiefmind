@@ -59,6 +59,8 @@ All configuration lives in [wrangler.toml](wrangler.toml).
 
 - `ALLOWED_ORIGINS` — comma-separated allow-list for CORS + origin check.
 - `MAX_BODY_BYTES` — hard cap on the request body (default 16 KiB).
+  Counted as incoming bytes, including for chunked requests without `Content-Length`.
+  Oversized streams are cancelled and return `413` before JSON parsing or storage.
 - `ENFORCE_HTTPS` — set to `false` to disable the HTTP→HTTPS redirect (default `true`).
 - `IP_HASH_SALT` — secret salt for hashing `CF-Connecting-IP`. Set via
   `wrangler secret put IP_HASH_SALT --env production`.
@@ -72,6 +74,19 @@ All configuration lives in [wrangler.toml](wrangler.toml).
 - `RATE_LIMITER` — Workers Rate Limiting binding, per-IP limit (10 req / 60 s in prod,
   20 req / 60 s in staging). Adjust `simple.limit` / `simple.period` in
   [wrangler.toml](wrangler.toml).
+
+### Request-size regression tests
+
+From the repository root, using Node.js 22.6 or newer:
+
+```sh
+npm run test:worker
+```
+
+These tests use Node's built-in runner and TypeScript stripping, with mocked rate
+limiting and database bindings. They do not contact Cloudflare or write real submissions.
+They cover multibyte payloads, early cancellation of oversized chunked bodies, and
+valid UTF-8 split across chunks at the exact byte limit.
 
 ### Encryption in transit
 
