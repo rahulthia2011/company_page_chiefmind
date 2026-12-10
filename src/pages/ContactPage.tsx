@@ -231,7 +231,7 @@ export default function ContactPage() {
     <section className="page-panel contact-page" aria-labelledby="contact-title">
       <div className="contact-hero">
         <h1 className="hero-title" id="contact-title">
-          Let's design the system your business actually needs.
+          Let's design the system your business <span className="text-highlight">actually needs.</span>
         </h1>
         <p className="lead page-lead">
           Tell us where the friction is, what needs to feel clearer, and what should happen

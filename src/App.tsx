@@ -1,36 +1,26 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button-variants'
 import './App.css'
 
 const loadAboutPage = () => import('@/pages/AboutPage')
 const loadContactPage = () => import('@/pages/ContactPage')
-const loadRealMarketPage = () => import('@/pages/RealMarketPage')
 
 const AboutPage = lazy(loadAboutPage)
 const ContactPage = lazy(loadContactPage)
-const RealMarketPage = lazy(loadRealMarketPage)
+type Page = 'home' | 'about' | 'contact'
 
-type ProductLink = {
-  name: string
-  description: string
-  children?: ProductLink[]
-}
-
-type Page = 'home' | 'about' | 'contact' | 'real-market'
-
-const starColors = ['#ffffff', '#ddecff', '#b9dfff', '#ffe6ad', '#ffd36e'] as const
+const starColors = ['#ffffff', '#ededed', '#d9d9d9', '#e8e8e8', '#d6d6d6'] as const
 const BACKGROUND_STAR_COUNT = 640
 
 const buildBackgroundStars = () =>
-  Array.from({ length: BACKGROUND_STAR_COUNT }, (_, index) => {
+  Array.from({ length: BACKGROUND_STAR_COUNT }, () => {
     const depth = Math.random()
     const size = depth > 0.94 ? Math.random() * 1.5 + 1.2 : Math.random() * 0.95 + 0.45
     const opacity = depth > 0.94 ? Math.random() * 0.28 + 0.72 : Math.random() * 0.5 + 0.28
 
     return {
-      id: `background-star-${index}`,
       color: starColors[Math.floor(Math.random() * starColors.length)],
       delay: Math.random() * -8,
       duration: Math.random() * 5 + 4,
@@ -42,6 +32,21 @@ const buildBackgroundStars = () =>
   })
 
 const backgroundStars = buildBackgroundStars()
+const backgroundStarLayers = Array.from({ length: 8 }, (_, layer) => {
+  const stars = backgroundStars.filter((_, index) => index % 8 === layer)
+  return {
+    '--star-delay': `${stars[0].delay}s`,
+    '--star-duration': `${stars[0].duration}s`,
+    boxShadow: stars.flatMap((star) => {
+      const position = `${star.x}cqw ${star.y}cqh`
+      const color = `${star.color}${Math.round(star.opacity * 255).toString(16).padStart(2, '0')}`
+      return [
+        `${position} 0 ${(star.size - 1) / 2}px ${color}`,
+        `${position} ${star.size * 2.7}px ${(star.size - 1) / 2}px ${color}`,
+      ]
+    }).join(','),
+  } as CSSProperties
+})
 
 const constellationStars = [
   { centerX: 142, centerY: 94, radius: 4.2 },
@@ -59,27 +64,6 @@ const constellationStars = [
   { centerX: 488, centerY: 300, radius: 3.2 },
 ]
 
-const productDropdowns: ProductLink[] = [
-  {
-    name: 'Chiefmind™ REAL',
-    description: 'A reality-aware AI layer for reading live business context, decisions, and operational signals.',
-    children: [
-      {
-        name: 'Chiefmind™ REAL - Market',
-        description: 'Market intelligence workflows for visibility, signals, and decision support.',
-      },
-    ],
-  },
-]
-
-const getProductHash = (name: string) => {
-  if (name.includes('Market')) {
-    return '#real-market'
-  }
-
-  return '#home'
-}
-
 const getCurrentPage = (): Page => {
   if (typeof window === 'undefined') {
     return 'home'
@@ -92,29 +76,13 @@ const getCurrentPage = (): Page => {
       return 'about'
     case '#contact':
       return 'contact'
-    case '#real-market':
-      return 'real-market'
     default:
       return 'home'
   }
 }
 
 function App() {
-  const solutionsDropdownRef = useRef<HTMLDetailsElement>(null)
   const [page, setPage] = useState<Page>(getCurrentPage)
-
-  const closeSolutionsDropdown = () => {
-    const dropdown = solutionsDropdownRef.current
-
-    if (!dropdown) {
-      return
-    }
-
-    dropdown.removeAttribute('open')
-    dropdown.querySelectorAll('details[open]').forEach((detail) => {
-      detail.removeAttribute('open')
-    })
-  }
 
   const handleInternalNavigation = (event: React.MouseEvent<HTMLDivElement>) => {
     const link = (event.target as Element).closest('a[href^="#"]')
@@ -131,33 +99,20 @@ function App() {
     }
 
     setPage(getCurrentPage())
-    closeSolutionsDropdown()
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   useEffect(() => {
-    const handlePointerDown = (event: PointerEvent) => {
-      const dropdown = solutionsDropdownRef.current
-
-      if (!dropdown || dropdown.contains(event.target as Node)) {
-        return
-      }
-
-      closeSolutionsDropdown()
-    }
-
     const handleHashChange = () => {
       setPage(getCurrentPage())
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
 
-    document.addEventListener('pointerdown', handlePointerDown)
     window.addEventListener('hashchange', handleHashChange)
 
     const preloadPages = () => {
       loadAboutPage()
       loadContactPage()
-      loadRealMarketPage()
     }
 
     let idleId: number | undefined
@@ -178,33 +133,24 @@ function App() {
         window.clearTimeout(preloadTimeout)
       }
 
-      document.removeEventListener('pointerdown', handlePointerDown)
       window.removeEventListener('hashchange', handleHashChange)
     }
   }, [])
 
+  const isHomePage = page === 'home'
   const isAboutPage = page === 'about'
   const isContactPage = page === 'contact'
-  const isRealMarketPage = page === 'real-market'
 
   return (
     <div className="site-shell" onClick={handleInternalNavigation}>
       <div className="bg-layer" aria-hidden="true">
         <div className="star-field">
           <div className="random-stars">
-            {backgroundStars.map((star) => (
+            {backgroundStarLayers.map((style, index) => (
               <span
                 className="background-star"
-                key={star.id}
-                style={{
-                  '--star-color': star.color,
-                  '--star-delay': `${star.delay}s`,
-                  '--star-duration': `${star.duration}s`,
-                  '--star-opacity': star.opacity,
-                  '--star-size': `${star.size}px`,
-                  '--star-x': `${star.x}%`,
-                  '--star-y': `${star.y}%`,
-                } as CSSProperties}
+                key={index}
+                style={style}
               />
             ))}
           </div>
@@ -250,50 +196,17 @@ function App() {
           Chiefmind
         </a>
         <nav className="top-nav" aria-label="Primary navigation">
+          <a className={`nav-tab${isHomePage ? ' nav-tab-active' : ''}`} href="#home" aria-current={isHomePage ? 'page' : undefined}>Home</a>
           <a className={`nav-tab${isAboutPage ? ' nav-tab-active' : ''}`} href="#about" aria-current={isAboutPage ? 'page' : undefined}>About Us</a>
-          <details
-            className="solutions-dropdown"
-            ref={solutionsDropdownRef}
-          >
-            <summary className="nav-tab">
-              <span>Solutions</span>
-              <ChevronDown size={16} aria-hidden="true" />
-            </summary>
-            <div className="solutions-panel">
-              {productDropdowns.map((product) => (
-                product.children ? (
-                  <details className="solution-group" key={product.name}>
-                    <summary className="solution-trigger">
-                      <span>{product.name}</span>
-                      <small>{product.description}</small>
-                    </summary>
-                    <div className="solution-children">
-                      {product.children.map((child) => (
-                        <a className="solution-link solution-child-link" href={getProductHash(child.name)} key={child.name}>
-                          <span>{child.name}</span>
-                          <small>{child.description}</small>
-                        </a>
-                      ))}
-                    </div>
-                  </details>
-                ) : (
-                  <a className="solution-link" href="#home" key={product.name}>
-                    <span>{product.name}</span>
-                    <small>{product.description}</small>
-                  </a>
-                )
-              ))}
-            </div>
-          </details>
           <a className={`nav-tab${isContactPage ? ' nav-tab-active' : ''}`} href="#contact" aria-current={isContactPage ? 'page' : undefined}>Contact</a>
         </nav>
       </header>
 
-      <main className="content" id="home">
-        {page === 'home' ? (
+      <main className={`content${isAboutPage ? ' content-about' : ''}`} id="home">
+        {isHomePage ? (
           <div className="page-fade-left">
             <h1 className="hero-title">
-              Where intelligent systems take shape
+              Where <span className="text-highlight">intelligent systems</span> take shape
             </h1>
             <div className="hero-copy">
               <p className="lead">
@@ -316,12 +229,6 @@ function App() {
         {isAboutPage ? (
           <Suspense fallback={null}>
             <div className="page-fade-left"><AboutPage /></div>
-          </Suspense>
-        ) : null}
-
-        {isRealMarketPage ? (
-          <Suspense fallback={null}>
-            <div className="page-fade-left"><RealMarketPage /></div>
           </Suspense>
         ) : null}
 

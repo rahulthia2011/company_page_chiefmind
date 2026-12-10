@@ -1,97 +1,49 @@
-import type { CSSProperties } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
+import SoftwareSection from '@/components/SoftwareSection'
 import { buttonVariants } from '@/components/ui/button-variants'
+import './AboutPage.css'
 
 export default function AboutPage() {
   return (
-    <section className="page-panel about-panel" aria-labelledby="about-title">
-      <section className="about-detail-section about-flow-section" aria-labelledby="about-title">
-        <div className="about-detail-heading">
-          <p className="niche-label">Built for Chaos</p>
-          <h1 className="hero-title about-main-title" id="about-title">
-            We build the intelligence layer between signal, judgment, and action.
-          </h1>
-        </div>
-        <div className="flow-composition" aria-label="Chiefmind company model">
-          <div className="flow-stack flow-signal-grid">
-            <div className="signal-tile" style={{ '--w': 11, '--h': 2 } as CSSProperties}><span>market feed</span></div>
-            <div className="signal-tile" style={{ '--w': 13, '--h': 2 } as CSSProperties}><span>maritime data</span></div>
-            <div className="signal-tile" style={{ '--w': 12, '--h': 1 } as CSSProperties}><span>supply chain</span></div>
-            <div className="signal-tile" style={{ '--w': 14, '--h': 1 } as CSSProperties}><span>remote sensing</span></div>
-            <div className="signal-tile" style={{ '--w': 13, '--h': 0, fontSize: '1.75rem' } as CSSProperties}><span>sensor fusion</span></div>
-            <div className="signal-tile" style={{ '--w': 17, '--h': 0 } as CSSProperties}><span>transport systems</span></div>
+    <section className="about-page" aria-labelledby="about-title">
+      <header className="about-hero">
+        <div className="about-hero-grid">
+          <h1 id="about-title">Complex world.<br /><span>Clearer possibilities.</span></h1>
+          <div className="about-hero-copy">
+            <p>We build intelligent systems around the way your world actually works.</p>
+            <p>Not another tool to work around. A thoughtful connection between your data, your people, and the decisions that matter.</p>
+            <a className="about-text-link" href="#contact">Bring us your hard problem <ArrowUpRight size={18} aria-hidden="true" /></a>
           </div>
         </div>
-      </section>
-
-      <section className="about-detail-section niche-section" aria-labelledby="niche-title">
-        <div className="about-detail-heading">
-          <p className="niche-label">Built for the uncommon</p>
-          <h2 id="niche-title">We build what off-the-shelf software cannot solve.</h2>
+        <div className="about-hero-footnote">
+          <span>Built for the uncommon. Designed for the everyday.</span>
+          <span>Discover Chiefmind <ArrowDown size={15} aria-hidden="true" /></span>
         </div>
-        <div className="flow-composition" aria-label="What Chiefmind delivers for uncommon problems">
-          <div className="flow-stack flow-signal-grid">
-            <div className="signal-tile" style={{ '--w': 19, '--h': 2 } as CSSProperties}><span>neural net training</span></div>
-            <div className="signal-tile" style={{ '--w': 19, '--h': 2 } as CSSProperties}><span>intelligent systems</span></div>
-            <div className="signal-tile" style={{ '--w': 10, '--h': 1 } as CSSProperties}><span>agentic AI</span></div>
-            <div className="signal-tile" style={{ '--w': 17, '--h': 1 } as CSSProperties}><span>data distribution</span></div>
-            <div className="signal-tile" style={{ '--w': 13, '--h': 0 } as CSSProperties}><span>reports</span></div>
-            <div className="signal-tile" style={{ '--w': 13, '--h': 0 } as CSSProperties}><span>alerts</span></div>
+      </header>
+
+      <SoftwareSection />
+
+      <section className="about-story" aria-labelledby="about-story-title">
+        <div className="about-story-intro">
+          <p className="about-eyebrow">A little about us</p>
+          <h2 id="about-story-title">Good technology<br />starts with listening.</h2>
+          <div>
+            <p>Chiefmind began with a simple observation: the hardest problems are rarely caused by a lack of tools. They come from tools that do not understand the people using them.</p>
+            <p>So we build for the unusual operating models, the messy data, hardware integration and the decisions that deserve more than a template. We take complexity seriously, without making the experience feel complicated.</p>
           </div>
         </div>
       </section>
 
-      <div className="about-details">
-        <section className="about-detail-section" aria-labelledby="origin-title">
-          <div className="about-detail-heading">
-            <p className="niche-label">Origin</p>
-            <h2 id="origin-title">Born where ordinary software stops being useful.</h2>
-          </div>
-          <div className="about-detail-copy">
-            <p>
-              Chiefmind began with a simple observation: the hardest business problems are rarely caused by a
-              lack of tools. They come from tools that cannot understand the specific reality of the team using
-              them.
-            </p>
-            <p>
-              We started building for the edge cases, the unusual operating models, and the decisions that
-              require more than a template. The challenge was making deeply custom systems feel clear enough to
-              use every day. That challenge became our discipline.
-            </p>
-          </div>
-        </section>
-
-        <section className="about-detail-section" aria-labelledby="principles-title">
-          <div className="about-detail-heading">
-            <p className="niche-label">Principles</p>
-            <h2 id="principles-title">Useful intelligence should be precise, accountable, and human.</h2>
-          </div>
-          <div className="principle-list">
-            <article>
-              <h3>Specificity over scale</h3>
-              <p>We design for the enterprise in front of us, not an imaginary average customer.</p>
-            </article>
-            <article>
-              <h3>Clarity over spectacle</h3>
-              <p>Every system should make the next important decision easier to see.</p>
-            </article>
-            <article>
-              <h3>Responsibility stays visible</h3>
-              <p>Automation can move quickly without hiding who owns the outcome.</p>
-            </article>
-          </div>
-        </section>
-
-      </div>
-
-      <div className="cta-row">
-        <a className={buttonVariants({ variant: 'default', size: 'lg' })} href="mailto:hello@chiefmind.io">
-          Email Chiefmind <ArrowRight size={16} />
-        </a>
-        <a className={buttonVariants({ variant: 'outline', size: 'lg' })} href="#contact">
-          Contact Us
-        </a>
-      </div>
+      <section className="about-invitation" aria-labelledby="about-invitation-title">
+        <div>
+          <p className="about-eyebrow">Something in mind?</p>
+          <h2 id="about-invitation-title">Big question.<br />Small first step.</h2>
+          <p>Tell us what you are working through. We will start by listening.</p>
+        </div>
+        <div className="about-invitation-actions">
+          <a className={buttonVariants({ variant: 'default', size: 'lg' })} href="#contact">Start a conversation <ArrowUpRight size={18} aria-hidden="true" /></a>
+        </div>
+      </section>
     </section>
   )
 }

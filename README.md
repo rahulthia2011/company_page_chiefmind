@@ -2,6 +2,17 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Rendering performance
+
+The star background batches 640 stars into eight animated shadow layers instead
+of animating an element per star. It retains the star density and disables drift
+and twinkling when reduced motion is requested.
+
+The About page loads and initializes its Three.js preview only when the preview
+is within 200px of the viewport. Its animation pauses offscreen and in hidden tabs.
+Use `npm run build` followed by `npm run preview` for production load measurements;
+the development server includes module transformation and React development checks.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
